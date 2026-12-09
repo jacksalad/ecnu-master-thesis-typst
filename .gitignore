@@ -1,0 +1,13 @@
+# 本地预览、缓存及其他导出目录
+/.typst-cache/
+/build/
+
+# 本地封面素材与编辑器文件
+/local-assets/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# main.pdf 是仓库首页链接的示例成品
+!/main.pdf
