@@ -508,7 +508,11 @@
         ),
         v(cv.b * 1pt),
         align(center, if cover-mark == none {
-          block(height: 24mm, align(horizon, text(font: song, size: 36pt, ..cover-bold(36pt), [华东师范大学])))
+          grid(
+            columns: (auto, auto), column-gutter: 4mm, align: horizon,
+            image("assets/ecnu-emblem.svg", height: 24mm),
+            image("assets/ecnu-name.svg", height: 17mm),
+          )
         } else { cover-mark }),
         v(cv.c * 1pt),
         align(center, text(size: 18pt, weight: "bold", "East China Normal University")),
