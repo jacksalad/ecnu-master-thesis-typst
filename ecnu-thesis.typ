@@ -62,9 +62,7 @@
   kai:   ("KaiTi", "Kaiti SC", "LXGW WenKai", "FandolKai"),
   latin: ("Times New Roman", "Nimbus Roman", "TeX Gyre Termes"),
   mono:  ("Consolas", "Courier New", "DejaVu Sans Mono"),
-  // 数学字体首选 Termes Math：随 TeX Live / MiKTeX 安装，可用 --font-path 指向字体目录；
-  // 没有时依次退到 STIX Two / XITS（Times 风格）、Cambria Math（Windows 自带）、Typst 内置的 New Computer Modern。
-  math:  ("TeX Gyre Termes Math", "STIX Two Math", "XITS Math", "Cambria Math", "New Computer Modern Math"),
+  math: ("Cambria Math", "New Computer Modern Math"),
 )
 
 // ============================================================
@@ -357,8 +355,7 @@
   b: 138.2,        // → East China Normal University
   c: 82.1,        // → Title:
   d: 20.4,        // → 英文题目
-  e: 12.0,         // → 题目下的横线
-  f: 96.7,        // → 信息栏
+  f: 108.7,        // → 信息栏
   row-y: 9.4,    // 信息栏行内边距（单行节距 31.2pt）
   rule: 4.5,      // 填空线在文字下的内边距
   g: 83.4,        // → 日期
@@ -389,12 +386,13 @@
   profile: "generic",
   year: 2026, month: 5, month-en: "May",
   // 版式开关（在 meta.typ 设置）
-  toc-style: "official",     // official："1（第一章）引言 / 1.1（第一节）题名"；simple："第一章 引言 / 1.1 题名"
+  toc-style: "numeric",      // numeric 纯数字，simple 中文章号，official 样张双编号
   abstract-title: "内容摘要",
   citation: "super",         // super 上标 [1] | inline 行内 [1]
   list-all-refs: false,      // 仅用于 ecnu-bibliography(full:)，见 main.typ
   version: "1.0",
   fonts: default-fonts,
+  math-font: auto,          // auto 沿用字体配置，也可填 word、latex 或数学字体名
   cover-mark: none,
   baseline: 25pt,
   leading: none,             // 直接给 par.leading 覆盖默认的 25pt 基线间距
@@ -409,7 +407,15 @@
   let kai = if "kai" in fonts { fonts.kai } else { default-fonts.kai }
   let latin = fonts.latin
   let mono = if "mono" in fonts { fonts.mono } else { default-fonts.mono }
-  let math-fonts = if "math" in fonts { fonts.math } else { default-fonts.math }
+  let math-fonts = if math-font == auto {
+    fonts.at("math", default: default-fonts.math)
+  } else if math-font == "word" {
+    default-fonts.math
+  } else if math-font == "latex" {
+    ("New Computer Modern Math",)
+  } else {
+    (math-font, "New Computer Modern Math")
+  }
   // 伪粗体：中文字体没有粗体字形时用描边加粗（见文件头"伪粗体"一节）。
   // bk 是中文粗体的命名参数组，写成 text(font: song, size: 12pt, ..bk, [...])。
   let fake-bold = "fake-bold" in fonts and fonts.fake-bold
@@ -419,7 +425,7 @@
   let lead = if leading != none { leading } else { ecnu-leading(body-size: body-size, baseline: baseline) }
   // 标题里的 | 是封面手动断行符，声明页与 PDF 元数据里要去掉
   let title-plain = title.replace("|", "")
-  let official-toc = toc-style != "simple"
+  let official-toc = toc-style == "official"
 
   // 注意 "#degree" 与后面的汉字之间不能留空格：Typst 会把中日韩文字之间的空格原样印出来
   let header-text = if deg-type == "professional" {
@@ -571,14 +577,16 @@
         v(ecv.c * 1pt),
         align(center, text(size: zihao-wu, weight: "bold", "Title:")),
         v(ecv.d * 1pt),
-        align(center, text(size: 16pt, weight: "bold", title-en)),
-        v(ecv.e * 1pt),
-        line(length: 100%, stroke: 0.5pt),
+        align(center, {
+          set par(leading: 11.4pt)
+          set text(size: 16pt, weight: "bold")
+          underline(stroke: 0.5pt, offset: 4.55pt, evade: false, title-en)
+        }),
         v(ecv.f * 1pt),
         align(center, text(size: 12pt, weight: "bold")[
           #table(
-            columns: (10em, auto), align: (right, left), stroke: none,
-            inset: (x: 0.6em, y: ecv.row-y * 1pt),
+            columns: (auto, auto), align: (right, left), stroke: none,
+            inset: (x: 0.2em, y: ecv.row-y * 1pt),
             ..en-rows.flatten(),
           )
         ]),
@@ -740,9 +748,9 @@
   // 下标 = 级别 - 1。四级标题：官方只规定到三级；用宋体小四加粗与三级（黑体）区分。
   let heading-style = (
     (size: zihao-san, above: 0pt, below: 21pt, align: center),
-    (size: zihao-si, above: 13pt, below: 7.2pt, align: left),
-    (size: zihao-xiaosi, above: 9pt, below: 5.2pt, align: left),
-    (size: zihao-xiaosi, above: 7pt, below: 3.2pt, align: left),
+    (size: zihao-si, above: 13pt, below: 13pt, align: left),
+    (size: zihao-xiaosi, above: 13pt, below: 13pt, align: left),
+    (size: zihao-xiaosi, above: 13pt, below: 13pt, align: left),
   )
   show heading: it => {
     let st = heading-style.at(calc.min(it.level, 4) - 1)
@@ -792,14 +800,11 @@
     let ch = counter(heading).get().at(0, default: 1)
     ecnu-chapter-code(ch) + "-" + str(n)
   })
-  // 数学字体：Termes Math（Times 度量）优先，与 LaTeX 侧同一套。
-  // Typst 的 text() 没有 math: 参数，只能用 show 规则改。
+  // 行内公式和行间公式共用同一套数学字体。
   show math.equation: set text(font: math-fonts)
-  // 行间公式与正文的间距。Typst 默认按 block.spacing(1.2em) 留白，比 LaTeX 的
-  // \abovedisplayskip/\belowdisplayskip 大一倍；这里收到与 LaTeX 侧一致：
-  // 上一行基线到公式基线 25pt，公式基线到下一行基线 34pt（含分式和 Σ 上下限的公式，按 Termes Math 实测；
-  // 换成别的数学字体时字框高度略有不同，偏差在 4pt 以内）。
-  show math.equation.where(block: true): set block(above: 7.1pt, below: 8.9pt)
+  // 行间公式按公式盒的实际高度留白，兼顾分式和求和上下限。
+  let equation-above = if math-font in ("latex", "New Computer Modern Math") { 10pt } else { 7.1pt }
+  show math.equation.where(block: true): set block(above: equation-above, below: 8.9pt)
   set math.equation(numbering: n => context {
     let ch = counter(heading).get().at(0, default: 1)
     "(" + ecnu-chapter-code(ch) + "-" + str(n) + ")"
@@ -849,7 +854,7 @@
   // 点线/页码放在行内盒子里：盒子按"盒底 = 基线"对齐，而正文行框的 bottom-edge 是 -0.12em，
   // 盒子里的文字会被抬高 0.12em（实测 1.44pt），所以盒子内要把 bottom-edge 设回 baseline。
   // 点线盒与页码分开写：repeat() 后面如果紧跟内容，repeat 不会撑满剩余宽度（实测只剩几个点）。
-  let toc-leader = box(width: 1fr, {
+  let toc-leader = box(width: 1fr, inset: (right: 12pt), {
     set text(font: latin, size: zihao-xiaosi, weight: "regular", bottom-edge: "baseline")
     repeat(gap: 0.22em)[.]
   })
@@ -875,18 +880,19 @@
         // cjk-latin-spacing: none —— 关掉 Typst 在"阿拉伯数字 ↔ 汉字"之间自动加的空隙，
         // 否则官方写法"1（第一章）"会被排成"1 （第一章）"，与 LaTeX 侧不一致
         set text(cjk-latin-spacing: none)
+        let num = (first, ..p.slice(1).map(str)).join(".")
         if p.len() == 1 {
           // 附录条目"附录 A 补充材料"：字母与标题之间空 1em（LaTeX 侧同）
           if in-appx { [附录 #first#h(1em)] }
           else if official-toc { [#first（第#cn-num(p.at(0))章）] }
-          else { [第#cn-num(p.at(0))章#h(1em)] }
+          else if toc-style == "simple" { [第#cn-num(p.at(0))章#h(1em)] }
+          else { [#first#h(1em)] }
         } else if official-toc {
           // 1.1（第一节）题名 / 2.1.1（一、）题名（附录同样：A.1（第一节））
-          let num = (first, ..p.slice(1).map(str)).join(".")
           if p.len() == 2 { [#num（第#cn-num(p.at(1))节）] }
           else { [#num（#cn-num(p.at(p.len() - 1))、）] }
         } else {
-          [(first, ..p.slice(1).map(str)).join(".")#h(1em)]
+          [#num#h(1em)]
         }
       }
     }
@@ -900,8 +906,7 @@
     // 与下面条目的 below 取较大者，行距就不再是 17.8pt。
     block(width: 100%, inset: 0pt, above: 0pt, below: outline-entry-below)[
       #link(it.element.location())[
-        #if label != none { label }
-        #it.element.body
+        #if label != none { label }#it.element.body
         #toc-leader#toc-pagenum(num)
       ]
     ]

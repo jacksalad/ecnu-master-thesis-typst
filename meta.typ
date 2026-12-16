@@ -8,6 +8,7 @@
   direction: "研究方向名称", direction-en: "Research Area",
   advisor: "导师姓名及职称", advisor-en: "Supervisor Name and Title",
   category: "", category-en: "", field: "", field-en: "", clc: "", secret: "",
+  math-font: "word", // word、latex 或字体名，例如 DejaVu Math TeX Gyre
   year: 2026, month: 6, month-en: "June",
-  toc-style: "official", abstract-title: "内容摘要", citation: "super",
+  toc-style: "numeric", abstract-title: "内容摘要", citation: "super",
 )

@@ -30,8 +30,10 @@
 
 ### 常用设置
 
+- **公式字体**　在 `meta.typ` 中设置 `math-font: "word"`（默认，Cambria Math）或 `math-font: "latex"`（New Computer Modern Math）。也可以直接填写本机可用的 OpenType 数学字体族名，例如 `math-font: "DejaVu Math TeX Gyre"`。行内和行间公式会一起切换。找不到指定字体时，Typst 会提示字体缺失并使用内置的 New Computer Modern Math。
+- **英文封面**　`title-en` 中的长题名自动换行，每行下划线与该行文字等宽。院系、导师等信息留空时仍保留填写横线。
 - **专业学位**　在 `meta.typ` 中设 `deg-type: "professional"`，填写 `category`、`field` 及对应的 `-en` 字段。学术学位使用 `"academic"`。
-- **长题目和目录**　中文 `title` 可以用 `|` 指定封面断行。`toc-style: "simple"` 使用简式编号，`"official"` 使用样张形式。
+- **长题目和目录**　中文 `title` 可以用 `|` 指定封面断行。默认的 `toc-style: "numeric"` 在目录中使用 `1`、`1.1`、`1.1.1`。如需中文章号，选择 `"simple"`。如需样张中的双编号，选择 `"official"`。
 - **图表与公式**　带双语图题时，给 `ecnu-figure` 传入 `caption`、`caption-en` 和 `lab`；正文用 `#fig-ref(<图标签>)`。三线表见 `three-line`，表格和公式分别用 `tab-ref`、`eqref` 引用。图表清单会自动列出题名和页码。
 - **盲审**　`blind: true` 会隐去封面作者、导师和 PDF 作者字段。学号、委员会名单、正文和自引由作者按本次送审要求核对。
 
